@@ -11,6 +11,8 @@ Este repositório contém um estudo de ciência de dados voltado para a prediç�
 - **Dados:** origem e formato dos dados brutos e processados
 - **Notebooks:** sequência de análises e modelos
 - **Como usar:** instruções para reproduzir o trabalho localmente
+- **Resultados:** métricas dos notebooks
+- **Limitações:** restrições do estudo e da previsão
 - **Próximos passos:** sugestões de melhorias
 
 **Descrição**
@@ -93,12 +95,48 @@ Importe e use essas funções nos notebooks para manter o código limpo e reutil
 
 **Resultados e métricas**
 
-Nos notebooks de modelagem são exploradas métricas típicas para regressão e/ou classificação (por exemplo, RMSE, MAE, R², AUC), dependendo do objetivo final (prever contagem de demanda ou classes de lotação).
+Os números abaixo são os que os notebooks imprimem depois da correção das janelas móveis.
+
+Baseline do notebook 2, holdout temporal de 20%, sem lags nem rolling:
+
+| Modelo | MAE | RMSE | MAPE | R² |
+|---|---|---|---|---|
+| Regressão linear | 3.1658019959167865 | 3.929591882930698 | 18.95% | 0.24696353066566212 |
+
+Notebook 2.1, mesmo holdout, com lags e rolling só com demanda passada:
+
+| Modelo | MAE | RMSE | MAPE | R² |
+|---|---|---|---|---|
+| Regressão linear | 2.5385271739425845 | 3.18727751138531 | 15.00% | 0.5052589428920806 |
+
+Notebook 4, média de `TimeSeriesSplit` com 10 folds:
+
+| Modelo | MAE | RMSE | MAPE | R² |
+|---|---|---|---|---|
+| Ridge | 2.675824 | 3.346516 | 14.034958 | 0.429564 |
+| Lasso | 2.664648 | 3.332411 | 14.083925 | 0.435551 |
+| ElasticNet | 2.659857 | 3.325441 | 14.041307 | 0.437899 |
+| LinearRegression | 2.676189 | 3.346987 | 14.036576 | 0.429383 |
+
+O notebook 4 exporta o Ridge. No backtest operacional do notebook 5, últimos 14 dias completos (17 a 30/12/2024):
+
+| Protocolo | MAE | RMSE | MAPE | R² |
+|---|---|---|---|---|
+| Plano da meia-noite (24h recursivas) | 2.7858076445201942 | 3.4988256828646445 | 13.03% | 0.33145897190738804 |
+| Atualização horária (1 passo à frente) | 2.5789784535137508 | 3.2606482430110337 | 12.42% | 0.41938085339955655 |
+
+**Limitações**
+
+- Os dados são sintéticos e não representam um pronto-socorro real.
+- As janelas móveis usam apenas a demanda anterior à hora prevista. Incluir a hora atual vazava o alvo e produzia erro quase zero.
+- A previsão de 14 dias puramente recursiva, sem atualizar com demanda realizada, teve MAE 3.994652996990113 e R² -0.2676883569996489 no notebook 5.
+- O uso pretendido é outro: após a hora 23:00, prever as próximas 24 horas e, a cada hora, atualizar a previsão seguinte com o valor observado.
+- O ElasticNet ficou ligeiramente à frente na validação cruzada do notebook 4; o artefato salvo continua sendo o Ridge.
 
 **Próximos passos sugeridos**
 
 - Adicionar scripts de pré-processamento em `src/` para pipeline reproducível
-- Explorar modelos não-lineares (tree-based, ensembles) e validação temporal
+- Explorar modelos não-lineares (tree-based, ensembles)
 
 **Contribuição**
 
