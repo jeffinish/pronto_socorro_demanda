@@ -1,5 +1,7 @@
 # Predição de Demanda do Pronto-Socorro
 
+Os dados deste estudo são **sintéticos**. O arquivo `data/raw/dataset_pronto_socorro.csv` não contém atendimentos reais de um pronto-socorro.
+
 Este repositório contém um estudo de ciência de dados voltado para a predição de demanda em pronto-socorro. O objetivo é explorar, engenheirar features e construir modelos preditivos (regressão/classificação) para estimar a demanda e apoiar decisões operacionais.
 
 **Sumário**
@@ -37,11 +39,13 @@ O projeto foca em técnicas de engenharia de features, avaliação de métricas 
 		- `model_evaluation.py` : métricas e avaliação de modelos
 	- `validation/` : validação e processamento
 		- `sample_generation.py` : geração de amostras para validação
+- `tests/` : testes das funções de `src/features`
+- `requirements.txt` : dependências do projeto
 - `README.md` : este arquivo
 
 **Dados**
 
-- Fonte: arquivo CSV em `data/raw/dataset_pronto_socorro.csv`.
+- Fonte: arquivo CSV sintético em `data/raw/dataset_pronto_socorro.csv`.
 - Observações: manter cópia dos dados brutos em `data/raw/` e versões limpas em `data/processed/`.
 
 **Notebooks e fluxo recomendado**
@@ -61,14 +65,19 @@ Recomenda-se usar um ambiente virtual (venv ou conda). Exemplo com `venv` no Pow
 ```powershell
 python -m venv .venv; .\.venv\Scripts\Activate.ps1
 pip install --upgrade pip
-# Instale pacotes necessários (exemplo):
-pip install pandas numpy scikit-learn matplotlib seaborn jupyter
+pip install -r requirements.txt
 ```
 
 Abrir o Jupyter Notebook:
 
 ```powershell
 jupyter notebook
+```
+
+Rodar os testes:
+
+```powershell
+python -m unittest discover -s tests
 ```
 
 **Código e módulos**
@@ -88,9 +97,7 @@ Nos notebooks de modelagem são exploradas métricas típicas para regressão e/
 
 **Próximos passos sugeridos**
 
-- Criar `requirements.txt` e/ou `environment.yml` para reproduzibilidade
 - Adicionar scripts de pré-processamento em `src/` para pipeline reproducível
-- Testes unitários básicos para funções em `src/features`
 - Explorar modelos não-lineares (tree-based, ensembles) e validação temporal
 
 **Contribuição**
