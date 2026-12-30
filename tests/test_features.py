@@ -27,13 +27,12 @@ class TestFeatureEngineering(unittest.TestCase):
         self.assertEqual(df["demand_lag_2"].iloc[2], 10.0)
         self.assertEqual(df["demand_lag_1"].iloc[3], 30.0)
 
-    def test_create_rolling_features_includes_current_hour(self):
+    def test_create_rolling_features_uses_only_past_demand(self):
         df = create_rolling_features(_hourly_demand([10.0, 20.0, 30.0, 40.0]), windows=[3])
 
-        self.assertTrue(pd.isna(df["demand_roll_mean_3"].iloc[1]))
-        self.assertEqual(df["demand_roll_mean_3"].iloc[2], 20.0)
-        self.assertEqual(df["demand_roll_mean_3"].iloc[3], 30.0)
-        self.assertAlmostEqual(df["demand_roll_std_3"].iloc[2], pd.Series([10.0, 20.0, 30.0]).std())
+        self.assertTrue(pd.isna(df["demand_roll_mean_3"].iloc[2]))
+        self.assertEqual(df["demand_roll_mean_3"].iloc[3], 20.0)
+        self.assertAlmostEqual(df["demand_roll_std_3"].iloc[3], pd.Series([10.0, 20.0, 30.0]).std())
 
     def test_add_time_features_from_datetime_index(self):
         df = _hourly_demand([10.0] * 48)
